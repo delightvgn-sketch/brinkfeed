@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+serviceAccount*.json
+firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+
+# Build output
+dist/
+build/
+out/
+target/
+.expo/
+*.apk
+*.aab
+*.dmg
+*.msi
+*.exe
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
