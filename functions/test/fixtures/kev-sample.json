@@ -1,0 +1,41 @@
+{
+  "title": "CISA Catalog of Known Exploited Vulnerabilities",
+  "catalogVersion": "2099.01.01",
+  "dateReleased": "2099-01-01T00:00:00.000Z",
+  "count": 3,
+  "_note": "SYNTHETIC FIXTURE. Fictional CVE IDs, shaped like the CISA KEV JSON catalog. Not real data.",
+  "vulnerabilities": [
+    {
+      "cveID": "CVE-2099-0001",
+      "vendorProject": "ExampleVendor",
+      "product": "ExampleBrowser",
+      "vulnerabilityName": "ExampleBrowser Remote Code Execution",
+      "dateAdded": "2099-01-10",
+      "shortDescription": "Synthetic entry.",
+      "requiredAction": "Apply updates per vendor instructions.",
+      "dueDate": "2099-01-31",
+      "knownRansomwareCampaignUse": "Known",
+      "notes": ""
+    },
+    {
+      "cveID": "cve-2099-0005",
+      "vendorProject": "OtherVendor",
+      "product": "OtherProduct",
+      "vulnerabilityName": "Synthetic lowercase ID entry",
+      "dateAdded": "2099-02-01",
+      "shortDescription": "Synthetic entry with a lowercase CVE ID.",
+      "requiredAction": "Apply updates per vendor instructions.",
+      "dueDate": "2099-02-22",
+      "knownRansomwareCampaignUse": "Unknown",
+      "notes": ""
+    },
+    {
+      "cveID": "NOT-A-CVE",
+      "vendorProject": "Broken",
+      "product": "Broken",
+      "dateAdded": "2099-03-01",
+      "dueDate": "2099-03-22",
+      "knownRansomwareCampaignUse": "Unknown"
+    }
+  ]
+}
