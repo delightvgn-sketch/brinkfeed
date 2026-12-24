@@ -1,0 +1,98 @@
+{
+  "resultsPerPage": 3,
+  "startIndex": 0,
+  "totalResults": 3,
+  "format": "NVD_CVE",
+  "version": "2.0",
+  "_note": "SYNTHETIC FIXTURE. Fictional CVE IDs and vendors, shaped like the NVD 2.0 response. Not real data.",
+  "vulnerabilities": [
+    {
+      "cve": {
+        "id": "CVE-2099-0001",
+        "published": "2099-01-02T08:00:00.000",
+        "lastModified": "2099-01-03T09:30:00.000",
+        "descriptions": [
+          { "lang": "es", "value": "Descripcion de prueba." },
+          { "lang": "en", "value": "<b>Example</b> browser allows remote code execution via crafted page.   Synthetic test entry." }
+        ],
+        "metrics": {
+          "cvssMetricV31": [
+            {
+              "cvssData": {
+                "version": "3.1",
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "baseScore": 9.8
+              }
+            }
+          ]
+        },
+        "weaknesses": [
+          { "description": [ { "lang": "en", "value": "CWE-79" } ] },
+          { "description": [ { "lang": "en", "value": "NVD-CWE-Other" } ] }
+        ],
+        "configurations": [
+          {
+            "nodes": [
+              {
+                "operator": "OR",
+                "cpeMatch": [
+                  { "vulnerable": true, "criteria": "cpe:2.3:a:examplevendor:examplebrowser:*:*:*:*:*:*:*:*" },
+                  { "vulnerable": true, "criteria": "cpe:2.3:a:examplevendor:examplebrowser:*:*:*:*:*:*:*:*" },
+                  { "vulnerable": true, "criteria": "cpe:2.3:o:examplevendor:exampleos:*:*:*:*:*:*:*:*" },
+                  { "vulnerable": false, "criteria": "cpe:2.3:a:othervendor:notvulnerable:*:*:*:*:*:*:*:*" }
+                ]
+              }
+            ]
+          }
+        ],
+        "references": [
+          { "url": "https://example.test/advisory/1", "tags": ["Vendor Advisory"] },
+          { "url": "https://example.test/exploit/1", "tags": ["Exploit", "Third Party Advisory"] },
+          { "url": "https://example.test/advisory/1" }
+        ]
+      }
+    },
+    {
+      "cve": {
+        "id": "CVE-2099-0002",
+        "published": "2099-02-10T12:00:00.000Z",
+        "lastModified": "2099-02-10T12:00:00.000Z",
+        "descriptions": [
+          { "lang": "en", "value": "Synthetic v2-only entry with no exploit references." }
+        ],
+        "metrics": {
+          "cvssMetricV2": [
+            {
+              "cvssData": {
+                "version": "2.0",
+                "vectorString": "AV:N/AC:M/Au:N/C:P/I:N/A:N",
+                "baseScore": 5.0
+              }
+            }
+          ]
+        },
+        "weaknesses": [
+          { "description": [ { "lang": "en", "value": "NVD-CWE-noinfo" } ] }
+        ],
+        "configurations": [],
+        "references": [
+          { "url": "https://example.test/advisory/2" }
+        ]
+      }
+    },
+    {
+      "cve": {
+        "id": "CVE-2099-0003",
+        "published": "2099-03-05T00:00:00.000",
+        "lastModified": "2099-03-05T00:00:00.000",
+        "descriptions": [
+          { "lang": "en", "value": "Synthetic entry awaiting NVD analysis, with no metrics or configuration yet." }
+        ],
+        "metrics": {},
+        "weaknesses": [],
+        "configurations": [],
+        "references": []
+      }
+    }
+  ]
+}
