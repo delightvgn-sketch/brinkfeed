@@ -1,0 +1,23 @@
+{
+  "cwe": {
+    "CWE-79": "web",
+    "CWE-89": "web",
+    "CWE-22": "web",
+    "CWE-352": "web",
+    "CWE-287": "identity",
+    "CWE-306": "identity",
+    "CWE-798": "identity",
+    "CWE-119": "endpoint",
+    "CWE-787": "endpoint",
+    "CWE-416": "endpoint"
+  },
+  "keywords": {
+    "endpoint": ["windows", "macos", "android", "ios", "chrome", "firefox", "brave", "safari", "linux_kernel"],
+    "mobile": ["android", "ios", "iphone_os"],
+    "network": ["router_firmware", "firewall", "vpn", "switch"],
+    "cloud": ["kubernetes", "docker", "aws", "azure"],
+    "identity": ["active_directory", "okta", "keycloak"],
+    "supply-chain": ["npm", "pypi", "log4j"],
+    "web": ["wordpress", "drupal", "tomcat"]
+  }
+}
