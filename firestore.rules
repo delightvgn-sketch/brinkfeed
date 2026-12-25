@@ -1,0 +1,45 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedInVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isKnownRole(role) {
+      return role in ['soc_analyst', 'pentester', 'it_admin', 'developer', 'student', 'general'];
+    }
+
+    function validProfile(data) {
+      return request.auth.token.email_verified == true
+        && data.keys().hasOnly(['email', 'displayName', 'role', 'stack', 'emailVerified', 'createdAt', 'updatedAt'])
+        && data.email == request.auth.token.email.lower()
+        && data.emailVerified == true
+        && data.role is string && isKnownRole(data.role)
+        && data.stack is list && data.stack.size() <= 50
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 60))
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && validProfile(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && validProfile(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+    }
+
+    match /alerts/{alertId} {
+      allow read: if signedInVerified();
+      allow write: if false;
+    }
+
+    match /sources/{sourceId} {
+      allow read, write: if false;
+    }
+  }
+}
