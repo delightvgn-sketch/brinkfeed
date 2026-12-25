@@ -8,5 +8,8 @@
   },
   "scripts": {
     "test": "node --test"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0"
   }
 }
