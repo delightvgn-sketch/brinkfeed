@@ -6,6 +6,10 @@ export const NVD_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0";
 export const KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
 export const EPSS_URL = "https://api.first.org/data/v1/epss";
 export const NVD_PAGE_SIZE = 2000;
+// Temporary gateway and rate-limit errors are retried. Other errors fail at once.
+export const RETRY_STATUSES = new Set([429, 502, 503, 504]);
+
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** NVD wants offsets like 2026-06-01T00:00:00.000+00:00 rather than a trailing Z. */
 function nvdDate(date) {
@@ -22,13 +26,18 @@ export function buildNvdUrl({ start, end, startIndex = 0, pageSize = NVD_PAGE_SI
   return `${NVD_URL}?${params}`;
 }
 
-export async function fetchJson(url, { fetchFn = fetch, headers = {} } = {}) {
-  const res = await fetchFn(url, { headers: { accept: "application/json", ...headers } });
-  if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).host}`);
-  return res.json();
+/** GET JSON with retries and exponential backoff for RETRY_STATUSES. */
+export async function fetchJson(url, { fetchFn = fetch, headers = {}, attempts = 3, backoffMs = 2000, sleep = defaultSleep } = {}) {
+  let status = 0;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const res = await fetchFn(url, { headers: { accept: "application/json", ...headers } });
+    if (res.ok) return res.json();
+    status = res.status;
+    if (!RETRY_STATUSES.has(status) || attempt === attempts) break;
+    await sleep(backoffMs * 2 ** (attempt - 1));
+  }
+  throw new Error(`HTTP ${status} from ${new URL(url).host}`);
 }
-
-const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Fetches every NVD page for one window.
@@ -42,7 +51,7 @@ export async function fetchNvdRange({ start, end, apiKey, fetchFn = fetch, sleep
   let total = Infinity;
   while (startIndex < total) {
     await sleep(pauseMs);
-    const json = await fetchJson(buildNvdUrl({ start, end, startIndex }), { fetchFn, headers });
+    const json = await fetchJson(buildNvdUrl({ start, end, startIndex }), { fetchFn, headers, sleep });
     const page = json.vulnerabilities ?? [];
     total = Number(json.totalResults ?? 0);
     if (page.length === 0) break;
@@ -52,15 +61,17 @@ export async function fetchNvdRange({ start, end, apiKey, fetchFn = fetch, sleep
   return { vulnerabilities };
 }
 
-export function fetchKevJson({ fetchFn = fetch } = {}) {
-  return fetchJson(KEV_URL, { fetchFn });
+export function fetchKevJson({ fetchFn = fetch, sleep = defaultSleep } = {}) {
+  return fetchJson(KEV_URL, { fetchFn, sleep });
 }
 
 /** Fetches EPSS scores for the given CVE IDs in batches, merged into one response. */
-export async function fetchEpssJson(cveIds, { fetchFn = fetch } = {}) {
+export async function fetchEpssJson(cveIds, { fetchFn = fetch, sleep = defaultSleep, pauseMs = 500 } = {}) {
   const data = [];
-  for (const batch of buildEpssBatches(cveIds)) {
-    const json = await fetchJson(`${EPSS_URL}?cve=${batch.join(",")}`, { fetchFn });
+  const batches = buildEpssBatches(cveIds);
+  for (let i = 0; i < batches.length; i++) {
+    if (i > 0) await sleep(pauseMs);
+    const json = await fetchJson(`${EPSS_URL}?cve=${batches[i].join(",")}`, { fetchFn, sleep });
     data.push(...(json.data ?? []));
   }
   return { data };
