@@ -12,7 +12,7 @@ export const NVD_SOURCE_ID = "nvd";
  * stores the alerts, then advances the cursor. The cursor only moves after a full success,
  * so a failed run is retried from the same point next time.
  */
-export async function runNvdIngest({ store, sourceState, rolesConfig, categoriesConfig, apiKey, now, fetchers, lookbackDays = 30 }) {
+export async function runNvdIngest({ store, sourceState, rolesConfig, categoriesConfig, apiKey, now, fetchers, lookbackDays = 7 }) {
   const saved = await sourceState.get(NVD_SOURCE_ID);
   const start = saved?.lastEnd ? new Date(saved.lastEnd) : new Date(now.getTime() - lookbackDays * DAY_MS);
   if (start >= now) return { status: "skipped", reason: "up-to-date" };

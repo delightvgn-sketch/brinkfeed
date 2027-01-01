@@ -34,9 +34,9 @@ function setup() {
   return { db, calls, deps };
 }
 
-test("first run backfills 30 days, stores enriched alerts, and saves the cursor", async () => {
+test("first run backfills the requested window, stores enriched alerts, and saves the cursor", async () => {
   const { db, calls, deps } = setup();
-  const result = await runNvdIngest({ ...deps, now: NOW });
+  const result = await runNvdIngest({ ...deps, now: NOW, lookbackDays: 30 });
   assert.equal(result.status, "ok");
   assert.equal(calls.length, 1);
   assert.equal(calls[0].start.getTime(), NOW.getTime() - 30 * DAY);

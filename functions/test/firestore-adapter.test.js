@@ -53,7 +53,7 @@ test("writes are split into batches under the Firestore limit", async () => {
   const store = createFirestoreAlertStore(db);
   const docs = Array.from({ length: 450 }, (_, i) => ({ alertId: `CVE-2099-${i}`, sourceIds: [] }));
   await store.setMany(docs);
-  assert.equal(db.commits, 2);
+  assert.equal(db.commits, 5);
   assert.equal(db.countPrefix("alerts/"), 450);
 });
 

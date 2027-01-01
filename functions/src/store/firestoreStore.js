@@ -3,7 +3,7 @@
 
 export const ALERTS_COLLECTION = "alerts";
 const READ_CHUNK = 100; // IDs per getAll call
-const WRITE_CHUNK = 400; // Firestore batches allow up to 500 operations
+const WRITE_CHUNK = 100; // Small batches keep writes under Firestore's per-second rate limit
 
 function chunks(items, size) {
   const out = [];
