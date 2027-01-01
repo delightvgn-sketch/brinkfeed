@@ -10,6 +10,7 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "firebase-admin": "^14.7.0"
   }
 }

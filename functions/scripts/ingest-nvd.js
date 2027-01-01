@@ -1,26 +1,24 @@
 // Entry point for the GitHub Actions ingest. Run from the functions/ directory.
-// Needs FIREBASE_SERVICE_ACCOUNT_JSON (required) and NVD_API_KEY (optional).
+// Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (server-only; never put these in the app) and NVD_API_KEY (optional).
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cert, initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
-import { createFirestoreAlertStore } from "../src/store/firestoreStore.js";
-import { createFirestoreSourceStore } from "../src/store/firestoreSourceStore.js";
+import { createClient } from "@supabase/supabase-js";
+import { createSupabaseAlertStore, createSupabaseSourceStore } from "../src/store/supabaseStore.js";
 import { runNvdIngest, runSources } from "../src/ingest/runIngest.js";
 import { fetchNvdRange, fetchKevJson, fetchEpssJson } from "../src/ingest/fetchers.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const readConfig = (name) => JSON.parse(readFileSync(join(here, "..", "config", name), "utf8"));
 
-const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-if (!serviceAccount) {
-  console.error("FIREBASE_SERVICE_ACCOUNT_JSON is not set");
+const url = process.env.SUPABASE_URL;
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!url || !key) {
+  console.error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set");
   process.exit(1);
 }
 
-initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
-const db = getFirestore();
+const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 const now = new Date();
 
 const report = await runSources({
@@ -29,8 +27,8 @@ const report = await runSources({
       id: "nvd",
       run: () =>
         runNvdIngest({
-          store: createFirestoreAlertStore(db, { pauseMs: 1000 }),
-          sourceState: createFirestoreSourceStore(db),
+          store: createSupabaseAlertStore(client, { pauseMs: 1000 }),
+          sourceState: createSupabaseSourceStore(client),
           rolesConfig: readConfig("roles.json"),
           categoriesConfig: readConfig("categories.json"),
           apiKey: process.env.NVD_API_KEY || undefined,
@@ -43,7 +41,7 @@ const report = await runSources({
         }),
     },
   ],
-  sourceState: createFirestoreSourceStore(db),
+  sourceState: createSupabaseSourceStore(client),
   now,
 });
 
