@@ -114,3 +114,15 @@ test("buildAlerts tags each alert with its source and scores it for every role",
     }
   }
 });
+
+test("alerts that did not change are not rewritten", async () => {
+  const store = new MemoryStore();
+  const OLD = new Date("2099-01-01T00:00:00Z");
+  const LATER_RUN = new Date("2099-06-02T00:00:00Z");
+  const alert = { alertId: "CVE-2099-8000", sourceIds: ["nvd"], updatedAt: OLD, summary: "same" };
+  await upsertAlerts(store, [alert], NOW);
+  const writesAfterFirst = store.writes;
+  const counts = await upsertAlerts(store, [{ ...alert }], LATER_RUN);
+  assert.deepEqual(counts, { created: 0, updated: 0, unchanged: 1 });
+  assert.equal(store.writes, writesAfterFirst);
+});

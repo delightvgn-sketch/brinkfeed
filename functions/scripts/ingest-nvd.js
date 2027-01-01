@@ -29,7 +29,7 @@ const report = await runSources({
       id: "nvd",
       run: () =>
         runNvdIngest({
-          store: createFirestoreAlertStore(db),
+          store: createFirestoreAlertStore(db, { pauseMs: 500 }),
           sourceState: createFirestoreSourceStore(db),
           rolesConfig: readConfig("roles.json"),
           categoriesConfig: readConfig("categories.json"),

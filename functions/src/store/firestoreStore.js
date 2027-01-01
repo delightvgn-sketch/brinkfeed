@@ -11,6 +11,8 @@ function chunks(items, size) {
   return out;
 }
 
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /** Converts Firestore Timestamps to Dates so the merge logic can compare them. */
 export function fromFirestore(data) {
   const out = {};
@@ -29,7 +31,11 @@ export function toFirestore(doc) {
   return out;
 }
 
-export function createFirestoreAlertStore(db) {
+/**
+ * @param {object} db  Firestore instance
+ * @param {{pauseMs?: number}} options  pause between batch commits, to stay under write-rate limits
+ */
+export function createFirestoreAlertStore(db, { pauseMs = 0 } = {}) {
   const col = db.collection(ALERTS_COLLECTION);
   return {
     async getMany(ids) {
@@ -43,9 +49,11 @@ export function createFirestoreAlertStore(db) {
       return found;
     },
     async setMany(docs) {
-      for (const group of chunks(docs, WRITE_CHUNK)) {
+      const groups = chunks(docs, WRITE_CHUNK);
+      for (let i = 0; i < groups.length; i++) {
+        if (i > 0 && pauseMs > 0) await pause(pauseMs);
         const batch = db.batch();
-        for (const doc of group) batch.set(col.doc(doc.alertId), toFirestore(doc));
+        for (const doc of groups[i]) batch.set(col.doc(doc.alertId), toFirestore(doc));
         await batch.commit();
       }
     },

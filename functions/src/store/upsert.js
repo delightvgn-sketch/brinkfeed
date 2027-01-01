@@ -54,7 +54,8 @@ export async function upsertAlerts(store, incomingAlerts, now) {
     }
     const { doc, outcome } = mergeAlert(existing, alert, now);
     working.set(alert.alertId, doc);
-    touched.add(alert.alertId);
+    // Only real changes are written. Unchanged alerts cost a Firestore write for nothing.
+    if (outcome === "updated") touched.add(alert.alertId);
     counts[outcome]++;
   }
 
